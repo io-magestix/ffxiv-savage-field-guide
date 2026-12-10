@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Savage Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a single reading column; mechanics as a grid of field cards, each a tiny arena schematic. Colors borrow the game's own conventions: role colors, waymark colors, orange AoE telegraphs. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #1a1f29;
+  --muted: #586273;
+  --line: #d6dbe3;
+  --accent: #2c5ea8;
+  --arena: #e9edf3;
+  --aoe: #f07a2a;
+  --tank: #3466cf;
+  --heal: #2f9a58;
+  --dps: #cf4038;
+  --wm-a: #d9443a;
+  --wm-b: #d4a20f;
+  --wm-c: #2f86d6;
+  --wm-d: #9a56cf;
+  --font-display: "Marcellus", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141a; --surface: #191d25; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b313c;
+    --accent: #8db4ef; --arena: #232934; --aoe: #ff9147;
+    --tank: #6d95ea; --heal: #5cc286; --dps: #ec6b62;
+    --wm-a: #f0675d; --wm-b: #f0c23a; --wm-c: #5aa6ec; --wm-d: #b984e6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141a; --surface: #191d25; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b313c;
+  --accent: #8db4ef; --arena: #232934; --aoe: #ff9147;
+  --tank: #6d95ea; --heal: #5cc286; --dps: #ec6b62;
+  --wm-a: #f0675d; --wm-b: #f0c23a; --wm-c: #5aa6ec; --wm-d: #b984e6;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.12rem; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--accent); }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lede { color: var(--muted); font-size: 1.05rem; margin-top: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; gap: 4px; overflow-x: auto;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-top: -32px; padding-block: 8px 0;
+}
+.tabs button {
+  font: inherit; font-weight: 500; color: var(--muted); background: none; cursor: pointer;
+  border: 0; border-bottom: 2px solid transparent; padding: 8px 12px 10px; white-space: nowrap;
+}
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+section { display: grid; gap: 20px; scroll-margin-top: 16px; }
+.section-head { display: grid; gap: 6px; }
+.section-head p { color: var(--muted); }
+code, .abbr { font-family: var(--font-mono); font-size: .86em; font-weight: 600; }
+
+/* Party */
+.parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.lp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.lp h3 { display: flex; align-items: baseline; gap: 10px; }
+.slots { display: grid; gap: 8px; }
+.slot { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.tag { font-family: var(--font-mono); font-weight: 600; font-size: .85rem; text-align: center; padding: 4px 0; border-radius: 6px; color: #fff; }
+.tag.t { background: var(--tank); } .tag.h { background: var(--heal); } .tag.d { background: var(--dps); }
+.slot small { display: block; color: var(--muted); font-size: .82rem; }
+.note { color: var(--muted); font-size: .9rem; }
+
+/* Figures */
+figure { margin: 0; display: grid; gap: 10px; }
+figcaption { color: var(--muted); font-size: .9rem; max-width: 65ch; }
+.figrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.figbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+svg { display: block; max-width: 100%; height: auto; color: var(--fg); }
+.arena { fill: var(--arena); stroke: var(--line); stroke-width: 1.5; }
+.boss { fill: var(--fg); }
+.aoe { fill: var(--aoe); fill-opacity: .42; }
+.aoe-edge { fill: none; stroke: var(--aoe); stroke-width: 1.5; }
+.tower { fill: var(--aoe); fill-opacity: .18; stroke: var(--aoe); stroke-width: 1.8; stroke-dasharray: 3 2; }
+.pl { stroke: var(--surface); stroke-width: 1.4; }
+.pl.t { fill: var(--tank); } .pl.h { fill: var(--heal); } .pl.d { fill: var(--dps); }
+.arrow { stroke: currentColor; stroke-width: 1.6; fill: none; }
+.arrowhead { fill: currentColor; }
+.tether { stroke: var(--wm-d); stroke-width: 1.8; stroke-dasharray: 4 3; fill: none; }
+.guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.svg-label { fill: currentColor; font-family: var(--font-body); font-size: 11px; }
+.svg-label.mono { font-family: var(--font-mono); font-weight: 600; }
+.svg-muted { fill: var(--muted); }
+.wm { stroke: var(--surface); stroke-width: 1.5; }
+.wm-a { fill: var(--wm-a); } .wm-b { fill: var(--wm-b); } .wm-c { fill: var(--wm-c); } .wm-d { fill: var(--wm-d); }
+.wm-text { fill: #fff; font-family: var(--font-mono); font-weight: 600; font-size: 11px; }
+.zone-front { fill: var(--tank); fill-opacity: .2; }
+.zone-flank { fill: var(--heal); fill-opacity: .2; }
+.zone-rear { fill: var(--dps); fill-opacity: .2; }
+
+/* Mechanic cards */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .88rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.dot.t { background: var(--tank); } .dot.h { background: var(--heal); } .dot.d { background: var(--dps); }
+.dot.boss { background: var(--fg); } .dot.aoe { background: var(--aoe); opacity: .7; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; grid-template-rows: auto auto 1fr; gap: 10px; min-width: 0; }
+.card svg { width: 150px; justify-self: center; }
+.card h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.card .aka { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); font-weight: 500; }
+.card p { font-size: .9rem; }
+.card p + p { margin-top: 6px; }
+.card .do { font-weight: 500; }
+
+/* Glossary */
+.filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter input {
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; width: min(100%, 360px);
+}
+.filter output { color: var(--muted); font-size: .88rem; }
+.gloss-group { display: grid; gap: 8px; }
+.gloss-group h3 { font-size: 1.05rem; color: var(--muted); }
+dl { margin: 0; display: grid; grid-template-columns: minmax(120px, 210px) 1fr; border-top: 1px solid var(--line); }
+dt, dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+dt { font-weight: 600; padding-right: 16px; }
+dt .abbr { color: var(--accent); }
+dd { color: var(--fg); }
+dd .soft { color: var(--muted); }
+.empty { color: var(--muted); }
+@media (max-width: 560px) {
+  dl { grid-template-columns: 1fr; }
+  dt { border-bottom: 0; padding-bottom: 0; }
+  dd { padding-top: 2px; }
+}
+footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Savage Field Guide</h1>
+  <p class="lede">Guides differ in positions and partner assignments. When this page and our guide disagree, follow the guide.</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" id="tab-party" aria-controls="party" data-tab="party">The party</button>
+  <button type="button" role="tab" id="tab-arena" aria-controls="arena" data-tab="arena">Arena and positions</button>
+  <button type="button" role="tab" id="tab-mechanics" aria-controls="mechanics" data-tab="mechanics">Mechanics</button>
+  <button type="button" role="tab" id="tab-glossary" aria-controls="glossary" data-tab="glossary">Glossary</button>
+</div>
+
+<!-- PARTY -->
+<section id="party" role="tabpanel" aria-labelledby="tab-party">
+  <div class="section-head">
+    <h2>The party</h2>
+    <p>Eight players, split into two light parties of four. Each slot has a short code that guides use for positions.</p>
+  </div>
+  <div class="parties">
+    <div class="lp">
+      <h3>Light party 1 <span class="abbr">LP1</span></h3>
+      <div class="slots">
+        <div class="slot"><span class="tag t">MT</span><div>Main tank<small>Holds the boss and faces it away from the party</small></div></div>
+        <div class="slot"><span class="tag h">H1</span><div>Regen healer<small>Also "pure healer": WHM, AST</small></div></div>
+        <div class="slot"><span class="tag d">M1</span><div>Melee DPS<small>MNK, DRG, NIN, SAM, RPR, VPR</small></div></div>
+        <div class="slot"><span class="tag d">R1</span><div>Physical ranged DPS<small>BRD, MCH, DNC</small></div></div>
+      </div>
+    </div>
+    <div class="lp">
+      <h3>Light party 2 <span class="abbr">LP2</span></h3>
+      <div class="slots">
+        <div class="slot"><span class="tag t">OT</span><div>Off tank<small>Second tank; takes over in tank swaps</small></div></div>
+        <div class="slot"><span class="tag h">H2</span><div>Shield healer<small>Also "barrier healer": SCH, SGE</small></div></div>
+        <div class="slot"><span class="tag d">M2</span><div>Melee DPS<small>Second melee slot</small></div></div>
+        <div class="slot"><span class="tag d">R2</span><div>Caster (magical ranged DPS)<small>BLM, SMN, RDM, PCT</small></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">"Supports" means tanks and healers together; "DPS" means the other four. Some guides swap which ranged slot is R1 and R2, so check the one your group follows.</p>
+</section>
+
+<!-- ARENA -->
+<section id="arena" role="tabpanel" aria-labelledby="tab-arena">
+  <div class="section-head">
+    <h2>Arena and positions</h2>
+    <p>Callouts point at the floor markers and the clock. Learn these first: "go to B", "three o'clock" and "intercards" all mean a place you can find without thinking.</p>
+  </div>
+  <div class="figrow">
+    <figure class="figbox">
+      <svg viewBox="0 0 300 300" role="img" aria-label="Arena seen from above: letter waymarks A, B, C, D on the north, east, south and west edges, number waymarks 1 to 4 between them, with clock positions 12, 3, 6 and 9 outside the ring.">
+        <circle class="arena" cx="150" cy="150" r="118"/>
+        <line class="guide" x1="150" y1="32" x2="150" y2="268"/>
+        <line class="guide" x1="32" y1="150" x2="268" y2="150"/>
+        <line class="guide" x1="66.6" y1="66.6" x2="233.4" y2="233.4"/>
+        <line class="guide" x1="233.4" y1="66.6" x2="66.6" y2="233.4"/>
+        <circle class="boss" cx="150" cy="150" r="11"/>
+        <polygon class="boss" points="150,128 143,140 157,140"/>
+        <!-- letter waymarks (circles) -->
+        <circle class="wm wm-a" cx="150" cy="54" r="11"/><text class="wm-text" x="150" y="58" text-anchor="middle">A</text>
+        <circle class="wm wm-b" cx="246" cy="150" r="11"/><text class="wm-text" x="246" y="154" text-anchor="middle">B</text>
+        <circle class="wm wm-c" cx="150" cy="246" r="11"/><text class="wm-text" x="150" y="250" text-anchor="middle">C</text>
+        <circle class="wm wm-d" cx="54" cy="150" r="11"/><text class="wm-text" x="54" y="154" text-anchor="middle">D</text>
+        <!-- number waymarks (squares) -->
+        <rect class="wm wm-a" x="208" y="72" width="20" height="20" rx="2"/><text class="wm-text" x="218" y="86" text-anchor="middle">1</text>
+        <rect class="wm wm-b" x="208" y="208" width="20" height="20" rx="2"/><text class="wm-text" x="218" y="222" text-anchor="middle">2</text>
+        <rect class="wm wm-c" x="72" y="208" width="20" height="20" rx="2"/><text class="wm-text" x="82" y="222" text-anchor="middle">3</text>
+        <rect class="wm wm-d" x="72" y="72" width="20" height="20" rx="2"/><text class="wm-text" x="82" y="86" text-anchor="middle">4</text>
+        <!-- clock / compass -->
+        <text class="svg-label mono" x="150" y="20" text-anchor="middle">12 · N</text>
+        <text class="svg-label mono" x="288" y="154" text-anchor="end">3 · E</text>
+        <text class="svg-label mono" x="150" y="292" text-anchor="middle">6 · S</text>
+        <text class="svg-label mono" x="12" y="154" text-anchor="start">W · 9</text>
+        <text class="svg-label svg-muted" x="150" y="180" text-anchor="middle">boss, facing north</text>
+      </svg>
+      <figcaption>Waymarks are the colored floor markers. Letters sit on the <strong>cardinals</strong> (N, E, S, W) and numbers on the <strong>intercardinals</strong> ("intercards": NE, SE, SW, NW). Where the numbers go varies between guides; this is one common layout.</figcaption>
+    </figure>
+
+    <figure class="figbox">
+      <svg viewBox="0 0 300 300" role="img" aria-label="Boss seen from above with zones around it: front zone for the tank, two flank zones on the sides, rear zone behind, a hitbox ring and a dashed max melee ring just outside it.">
+        <path class="zone-front" d="M150,150 L65.1,65.1 A120,120 0 0,1 234.9,65.1 Z"/>
+        <path class="zone-flank" d="M150,150 L234.9,65.1 A120,120 0 0,1 234.9,234.9 Z"/>
+        <path class="zone-rear" d="M150,150 L234.9,234.9 A120,120 0 0,1 65.1,234.9 Z"/>
+        <path class="zone-flank" d="M150,150 L65.1,234.9 A120,120 0 0,1 65.1,65.1 Z"/>
+        <circle cx="150" cy="150" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="150" cy="150" r="62" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <circle class="boss" cx="150" cy="150" r="11"/>
+        <polygon class="boss" points="150,128 143,140 157,140"/>
+        <text class="svg-label mono" x="150" y="52" text-anchor="middle">FRONT</text>
+        <text class="svg-label svg-muted" x="150" y="66" text-anchor="middle">tank only</text>
+        <text class="svg-label mono" x="252" y="154" text-anchor="middle">FLANK</text>
+        <text class="svg-label mono" x="48" y="154" text-anchor="middle">FLANK</text>
+        <text class="svg-label mono" x="150" y="254" text-anchor="middle">REAR</text>
+        <text class="svg-label svg-muted" x="150" y="200" text-anchor="middle">hitbox</text>
+        <text class="svg-label svg-muted" x="150" y="226" text-anchor="middle">max melee</text>
+        <line x1="150" y1="204" x2="150" y2="196" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      <figcaption>The <strong>hitbox</strong> is the ring under the boss; you can hit it from anywhere on that ring. <strong>Max melee</strong> is the farthest point where melee attacks still reach. Some melee attacks deal bonus damage from the <strong>rear</strong> or <strong>flank</strong> ("positionals"). Only the tank stands in <strong>front</strong>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- MECHANICS -->
+<section id="mechanics" role="tabpanel" aria-labelledby="tab-mechanics">
+  <div class="section-head">
+    <h2>Mechanics</h2>
+    <p>Each card is the arena from above. The orange area is where damage lands; find the spot that isn't orange, or share the orange the way the mechanic wants.</p>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="dot boss"></i>Boss</span>
+    <span><i class="dot t"></i>Tank</span>
+    <span><i class="dot h"></i>Healer</span>
+    <span><i class="dot d"></i>DPS</span>
+    <span><i class="dot aoe"></i>Damage area (AoE)</span>
+  </div>
+
+  <div class="cards">
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Whole arena orange, all eight players inside.">
+        <circle class="arena" cx="60" cy="60" r="54"/><circle class="aoe" cx="60" cy="60" r="54"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="30" r="4.5"/><circle class="pl t" cx="81" cy="39" r="4.5"/><circle class="pl d" cx="90" cy="60" r="4.5"/><circle class="pl h" cx="81" cy="81" r="4.5"/>
+        <circle class="pl d" cx="60" cy="90" r="4.5"/><circle class="pl h" cx="39" cy="81" r="4.5"/><circle class="pl d" cx="30" cy="60" r="4.5"/><circle class="pl d" cx="39" cy="39" r="4.5"/>
+      </svg>
+      <h3>Raidwide <span class="aka">RW · AoE</span></h3>
+      <div><p>Damage to everyone that can't be dodged. A very heavy one is a "heavy raidwide".</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Big orange circle on the main tank at the north, rest of the party far to the south.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="24" r="15"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="24" r="4.5"/>
+        <circle class="pl t" cx="88" cy="40" r="4.5"/>
+        <circle class="pl h" cx="48" cy="92" r="4.5"/><circle class="pl h" cx="72" cy="92" r="4.5"/>
+        <circle class="pl d" cx="36" cy="82" r="4.5"/><circle class="pl d" cx="84" cy="82" r="4.5"/><circle class="pl d" cx="54" cy="102" r="4.5"/><circle class="pl d" cx="66" cy="102" r="4.5"/>
+      </svg>
+      <h3>Tankbuster <span class="aka">TB · buster</span></h3>
+      <div><p>A huge hit on one or both tanks. Often splashes on anyone nearby.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="One orange circle at the south with all eight players gathered inside it.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="90" r="16"/><circle class="aoe-edge" cx="60" cy="90" r="16"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl d" cx="60" cy="90" r="4.5"/>
+        <circle class="pl t" cx="51" cy="84" r="4.5"/><circle class="pl t" cx="69" cy="84" r="4.5"/><circle class="pl h" cx="50" cy="94" r="4.5"/><circle class="pl h" cx="70" cy="94" r="4.5"/>
+        <circle class="pl d" cx="56" cy="100" r="4.5"/><circle class="pl d" cx="64" cy="100" r="4.5"/><circle class="pl d" cx="60" cy="80" r="4.5"/>
+      </svg>
+      <h3>Stack <span class="aka">share</span></h3>
+      <div><p>A marker on one player. The damage is split between everyone inside the circle.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Eight small orange circles, one on each player, spread evenly so none overlap.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="20" r="11"/><circle class="aoe" cx="88.3" cy="31.7" r="11"/><circle class="aoe" cx="100" cy="60" r="11"/><circle class="aoe" cx="88.3" cy="88.3" r="11"/>
+        <circle class="aoe" cx="60" cy="100" r="11"/><circle class="aoe" cx="31.7" cy="88.3" r="11"/><circle class="aoe" cx="20" cy="60" r="11"/><circle class="aoe" cx="31.7" cy="31.7" r="11"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="20" r="4.5"/><circle class="pl d" cx="88.3" cy="31.7" r="4.5"/><circle class="pl d" cx="100" cy="60" r="4.5"/><circle class="pl h" cx="88.3" cy="88.3" r="4.5"/>
+        <circle class="pl d" cx="60" cy="100" r="4.5"/><circle class="pl h" cx="31.7" cy="88.3" r="4.5"/><circle class="pl d" cx="20" cy="60" r="4.5"/><circle class="pl t" cx="31.7" cy="31.7" r="4.5"/>
+      </svg>
+      <h3>Spread</h3>
+      <div><p>Everyone gets their own AoE circle.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Two orange circles, west and east, each with one light party of four inside.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="30" cy="60" r="15"/><circle class="aoe" cx="90" cy="60" r="15"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="25" cy="54" r="4.5"/><circle class="pl h" cx="35" cy="54" r="4.5"/><circle class="pl d" cx="25" cy="66" r="4.5"/><circle class="pl d" cx="35" cy="66" r="4.5"/>
+        <circle class="pl t" cx="85" cy="54" r="4.5"/><circle class="pl h" cx="95" cy="54" r="4.5"/><circle class="pl d" cx="85" cy="66" r="4.5"/><circle class="pl d" cx="95" cy="66" r="4.5"/>
+        <text class="svg-label mono" x="30" y="88" text-anchor="middle">LP1</text><text class="svg-label mono" x="90" y="88" text-anchor="middle">LP2</text>
+      </svg>
+      <h3>Light party stacks <span class="aka">LP stacks</span></h3>
+      <div><p>Two stacks of four.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Four small orange circles at north, east, south and west, two players in each.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="22" r="11"/><circle class="aoe" cx="98" cy="60" r="11"/><circle class="aoe" cx="60" cy="98" r="11"/><circle class="aoe" cx="22" cy="60" r="11"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="55" cy="22" r="4.5"/><circle class="pl d" cx="65" cy="22" r="4.5"/>
+        <circle class="pl t" cx="98" cy="55" r="4.5"/><circle class="pl d" cx="98" cy="65" r="4.5"/>
+        <circle class="pl h" cx="55" cy="98" r="4.5"/><circle class="pl d" cx="65" cy="98" r="4.5"/>
+        <circle class="pl h" cx="22" cy="55" r="4.5"/><circle class="pl d" cx="22" cy="65" r="4.5"/>
+      </svg>
+      <h3>Partner stacks <span class="aka">pairs</span></h3>
+      <div><p>Stacks of two.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Large orange circle around the boss, all players standing outside it near the edge.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="60" r="32"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="16" r="4.5"/><circle class="pl t" cx="91" cy="29" r="4.5"/><circle class="pl d" cx="104" cy="60" r="4.5"/><circle class="pl h" cx="91" cy="91" r="4.5"/>
+        <circle class="pl d" cx="60" cy="104" r="4.5"/><circle class="pl h" cx="29" cy="91" r="4.5"/><circle class="pl d" cx="16" cy="60" r="4.5"/><circle class="pl d" cx="29" cy="29" r="4.5"/>
+      </svg>
+      <h3>Chariot <span class="aka">out · point-blank AoE</span></h3>
+      <div><p>A big circle around the boss.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Orange ring covering the whole arena except a small safe circle around the boss, with all players huddled close to the boss.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <path class="aoe" fill-rule="evenodd" d="M6,60 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0 Z M40,60 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="46" r="4.5"/><circle class="pl t" cx="70" cy="50" r="4.5"/><circle class="pl d" cx="74" cy="60" r="4.5"/><circle class="pl h" cx="70" cy="70" r="4.5"/>
+        <circle class="pl d" cx="60" cy="74" r="4.5"/><circle class="pl h" cx="50" cy="70" r="4.5"/><circle class="pl d" cx="46" cy="60" r="4.5"/><circle class="pl d" cx="50" cy="50" r="4.5"/>
+      </svg>
+      <h3>Dynamo <span class="aka">in · donut</span></h3>
+      <div><p>A ring of damage with a safe hole in the middle.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Orange cone in front of the boss pointing north, players standing behind and beside the boss.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <path class="aoe" d="M60,60 L21.8,21.8 A54,54 0 0,1 98.2,21.8 Z"/>
+        <circle class="boss" cx="60" cy="60" r="7"/><polygon class="boss" points="60,46 55.5,54 64.5,54"/>
+        <circle class="pl t" cx="30" cy="62" r="4.5"/><circle class="pl t" cx="90" cy="62" r="4.5"/>
+        <circle class="pl h" cx="40" cy="84" r="4.5"/><circle class="pl h" cx="80" cy="84" r="4.5"/>
+        <circle class="pl d" cx="52" cy="76" r="4.5"/><circle class="pl d" cx="68" cy="76" r="4.5"/><circle class="pl d" cx="52" cy="96" r="4.5"/><circle class="pl d" cx="68" cy="96" r="4.5"/>
+      </svg>
+      <h3>Cleave <span class="aka">frontal · cone</span></h3>
+      <div><p>A cone in the direction the boss faces (sometimes to the sides or back instead).</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Eight thin orange cones from the boss, one aimed at each player standing on their own spoke.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <path class="aoe" d="M60,60 L50.6,6.8 A54,54 0 0,1 69.4,6.8 Z"/>
+        <path class="aoe" d="M60,60 L91,15.8 A54,54 0 0,1 104.2,29 Z"/>
+        <path class="aoe" d="M60,60 L113.2,50.6 A54,54 0 0,1 113.2,69.4 Z"/>
+        <path class="aoe" d="M60,60 L104.2,91 A54,54 0 0,1 91,104.2 Z"/>
+        <path class="aoe" d="M60,60 L69.4,113.2 A54,54 0 0,1 50.6,113.2 Z"/>
+        <path class="aoe" d="M60,60 L29,104.2 A54,54 0 0,1 15.8,91 Z"/>
+        <path class="aoe" d="M60,60 L6.8,69.4 A54,54 0 0,1 6.8,50.6 Z"/>
+        <path class="aoe" d="M60,60 L15.8,29 A54,54 0 0,1 29,15.8 Z"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="20" r="4.5"/><circle class="pl d" cx="88.3" cy="31.7" r="4.5"/><circle class="pl d" cx="100" cy="60" r="4.5"/><circle class="pl h" cx="88.3" cy="88.3" r="4.5"/>
+        <circle class="pl d" cx="60" cy="100" r="4.5"/><circle class="pl h" cx="31.7" cy="88.3" r="4.5"/><circle class="pl d" cx="20" cy="60" r="4.5"/><circle class="pl t" cx="31.7" cy="31.7" r="4.5"/>
+      </svg>
+      <h3>Proteans</h3>
+      <div><p>A cone aimed at each player from the boss.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="A wide orange band running north to south through the middle, players standing on either side of it.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <rect class="aoe" x="46" y="10" width="28" height="100"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="30" cy="38" r="4.5"/><circle class="pl h" cx="24" cy="56" r="4.5"/><circle class="pl d" cx="30" cy="74" r="4.5"/><circle class="pl d" cx="38" cy="90" r="4.5"/>
+        <circle class="pl t" cx="90" cy="38" r="4.5"/><circle class="pl h" cx="96" cy="56" r="4.5"/><circle class="pl d" cx="90" cy="74" r="4.5"/><circle class="pl d" cx="82" cy="90" r="4.5"/>
+      </svg>
+      <h3>Line AoE <span class="aka">line</span></h3>
+      <div><p>A straight band of damage across the arena.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Two dashed orange tower circles, each with one player standing inside; other players away from them.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="tower" cx="34" cy="34" r="12"/><circle class="tower" cx="86" cy="86" r="12"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl d" cx="34" cy="34" r="4.5"/><circle class="pl d" cx="86" cy="86" r="4.5"/>
+        <circle class="pl t" cx="86" cy="30" r="4.5"/><circle class="pl t" cx="30" cy="86" r="4.5"/>
+        <circle class="pl h" cx="96" cy="46" r="4.5"/><circle class="pl h" cx="46" cy="96" r="4.5"/><circle class="pl d" cx="74" cy="22" r="4.5"/><circle class="pl d" cx="22" cy="74" r="4.5"/>
+      </svg>
+      <h3>Towers <span class="aka">soak</span></h3>
+      <div><p>Circles that must have someone standing in them when they go off.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Arrows pushing four players from near the boss outward to the edge.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <line class="arrow" x1="60" y1="44" x2="60" y2="20"/><polygon class="arrowhead" points="60,14 55.5,22 64.5,22"/>
+        <line class="arrow" x1="76" y1="60" x2="100" y2="60"/><polygon class="arrowhead" points="106,60 98,55.5 98,64.5"/>
+        <line class="arrow" x1="60" y1="76" x2="60" y2="100"/><polygon class="arrowhead" points="60,106 55.5,98 64.5,98"/>
+        <line class="arrow" x1="44" y1="60" x2="20" y2="60"/><polygon class="arrowhead" points="14,60 22,55.5 22,64.5"/>
+        <circle class="pl t" cx="60" cy="44" r="4.5"/><circle class="pl h" cx="76" cy="60" r="4.5"/><circle class="pl d" cx="60" cy="76" r="4.5"/><circle class="pl d" cx="44" cy="60" r="4.5"/>
+      </svg>
+      <h3>Knockback <span class="aka">KB</span></h3>
+      <div><p>Pushes you away from the boss or a point. Getting pushed into the wall or off the edge can kill.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Three rings of orange around the boss, strongest at the center and fading outward; players at the edge.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="60" r="46" fill-opacity=".15"/>
+        <circle class="aoe" cx="60" cy="60" r="30" fill-opacity=".3"/>
+        <circle class="aoe" cx="60" cy="60" r="15" fill-opacity=".55"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="60" cy="10" r="4.5"/><circle class="pl d" cx="100" cy="32" r="4.5"/><circle class="pl h" cx="108" cy="66" r="4.5"/><circle class="pl d" cx="86" cy="100" r="4.5"/>
+        <circle class="pl t" cx="34" cy="100" r="4.5"/><circle class="pl h" cx="12" cy="66" r="4.5"/><circle class="pl d" cx="20" cy="32" r="4.5"/><circle class="pl d" cx="60" cy="110" r="4.5"/>
+      </svg>
+      <h3>Proximity <span class="aka">falloff</span></h3>
+      <div><p>Damage that gets weaker the farther you are from where it lands.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="A huge orange circle around one player at the south edge; the rest of the party gathered at the north.">
+        <defs><clipPath id="clip-defamation"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="60" cy="104" r="40" clip-path="url(#clip-defamation)"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl d" cx="60" cy="104" r="4.5"/>
+        <circle class="pl t" cx="48" cy="20" r="4.5"/><circle class="pl t" cx="72" cy="20" r="4.5"/><circle class="pl h" cx="38" cy="30" r="4.5"/><circle class="pl h" cx="82" cy="30" r="4.5"/>
+        <circle class="pl d" cx="54" cy="12" r="4.5"/><circle class="pl d" cx="66" cy="12" r="4.5"/><circle class="pl d" cx="60" cy="28" r="4.5"/>
+      </svg>
+      <h3>Defamation</h3>
+      <div><p>A huge AoE centered on one player.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Dashed purple lines from the boss to two players who stretch them out toward the edge.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <line class="tether" x1="60" y1="60" x2="96" y2="86"/>
+        <line class="tether" x1="60" y1="60" x2="24" y2="86"/>
+        <circle class="boss" cx="60" cy="60" r="7"/>
+        <circle class="pl t" cx="96" cy="86" r="4.5"/><circle class="pl t" cx="24" cy="86" r="4.5"/>
+        <circle class="pl h" cx="50" cy="26" r="4.5"/><circle class="pl h" cx="70" cy="26" r="4.5"/><circle class="pl d" cx="40" cy="34" r="4.5"/><circle class="pl d" cx="80" cy="34" r="4.5"/><circle class="pl d" cx="54" cy="16" r="4.5"/><circle class="pl d" cx="66" cy="16" r="4.5"/>
+      </svg>
+      <h3>Tether</h3>
+      <div><p>A line linking you to the boss, an add or another player.</p></div>
+    </article>
+
+    <article class="card">
+      <svg viewBox="0 0 120 120" role="img" aria-label="A row of orange circles stepping from west to east, fading behind; a player steps into a spot that already exploded.">
+        <circle class="arena" cx="60" cy="60" r="54"/>
+        <circle class="aoe" cx="22" cy="60" r="12" fill-opacity=".12"/>
+        <circle class="aoe" cx="46" cy="60" r="12" fill-opacity=".25"/>
+        <circle class="aoe" cx="70" cy="60" r="12" fill-opacity=".55"/>
+        <circle class="aoe-edge" cx="94" cy="60" r="12"/>
+        <line class="arrow" x1="50" y1="84" x2="88" y2="84"/><polygon class="arrowhead" points="94,84 86,79.5 86,88.5"/>
+        <circle class="boss" cx="60" cy="30" r="7"/>
+        <circle class="pl d" cx="30" cy="60" r="4.5"/>
+        <line class="arrow" x1="30" y1="40" x2="30" y2="52"/><polygon class="arrowhead" points="30,55 26,48 34,48"/>
+        <text class="svg-label svg-muted" x="70" y="100" text-anchor="middle">moves this way</text>
+      </svg>
+      <h3>Exaflare</h3>
+      <div><p>Rows of explosions that step across the arena one after another.</p></div>
+    </article>
+
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary" role="tabpanel" aria-labelledby="tab-glossary">
+  <div class="section-head">
+    <h2>Glossary</h2>
+    <p>Short words you'll hear in voice chat, guides and Discord.</p>
+  </div>
+  <div class="filter">
+    <label for="gloss-filter" class="eyebrow">Find a word</label>
+    <input id="gloss-filter" type="search" placeholder="e.g. mit, LB, BiS" autocomplete="off">
+    <output id="gloss-count" for="gloss-filter"></output>
+  </div>
+  <p id="gloss-empty" class="empty" hidden>No matches. Try a shorter word.</p>
+
+  <div class="gloss-group">
+    <h3>Raid life</h3>
+    <dl>
+      <dt>Savage</dt><dd>The hard version of a raid tier: four fights, eight players, gear loot once per week.</dd>
+      <dt>Extreme <span class="abbr">EX</span></dt><dd>The hard version of a trial (a single boss fight). Drops weapons and mounts.</dd>
+      <dt>Ultimate</dt><dd>The hardest fights in the game, often a remix of older fights. The Weapon's Refrain <span class="abbr">UWU</span> is the usual first one.</dd>
+      <dt>Echo</dt><dd>A buff (more damage, HP and healing) added to older Savage fights to make them more forgiving.</dd>
+      <dt>Prog</dt><dd>Progression: learning a fight you haven't cleared yet.</dd>
+      <dt>Clear · reclear · farm</dt><dd>Beating a fight; beating it again in later weeks for loot.</dd>
+      <dt>Pull</dt><dd>One attempt at the fight, from the first hit until a clear or a wipe.</dd>
+      <dt>Wipe</dt><dd>The whole party dies and the attempt ends.</dd>
+      <dt>Enrage</dt><dd>The boss kills everyone if it isn't dead by a certain time. Hitting it means the party needs more damage.</dd>
+      <dt>DPS check</dt><dd>A point where the boss or adds must die in time.</dd>
+      <dt>Phase · transition</dt><dd>Parts of a fight. A transition is the break between phases, often with a big raidwide.</dd>
+      <dt>Add</dt><dd>An extra enemy that joins the fight.</dd>
+      <dt>Static</dt><dd>A fixed group that raids together on a set schedule.</dd>
+      <dt>PF</dt><dd>Party Finder: the in-game tool for finding random groups.</dd>
+      <dt>Weekly reset</dt><dd>Tuesday, 08:00 ST. Loot limits and tomestone caps start over.</dd>
+    </dl>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Strats and callouts</h3>
+    <dl>
+      <dt>Strat</dt><dd>The agreed plan for solving a mechanic.</dd>
+      <dt>Guide</dt><dd>A written or video walkthrough of a fight's strats, such as Hector's guides.</dd>
+      <dt>Toolbox · raidplan</dt><dd>Diagrams of a strat, step by step. <a href="https://wtfdig.info/" target="_blank" rel="noopener">wtfdig.info</a> shows them from your own position.</dd>
+      <dt>Caller</dt><dd>The player who calls out mechanics in voice. During pulls, only the caller talks.</dd>
+      <dt>Waymarks</dt><dd>The colored floor markers A–D and 1–4.</dd>
+      <dt>Cardinals · intercards</dt><dd>N, E, S, W · the diagonals NE, SE, SW, NW.</dd>
+      <dt>Clock spots</dt><dd>Positions named like a clock face: 12 is north, 3 is east, 6 south, 9 west.</dd>
+      <dt>True north · relative</dt><dd>True north is the arena's north. "Relative" means directions measured from where the boss faces.</dd>
+      <dt>Bait</dt><dd>Standing somewhere on purpose so an attack aims there, away from the party.</dd>
+      <dt>Puddle</dt><dd>A lingering AoE left on the floor. Drop it where the guide says, not in the middle.</dd>
+      <dt>Snapshot</dt><dd>The moment an attack locks in its target or position. You can move after it, even before the animation lands.</dd>
+      <dt>Telegraph</dt><dd>The orange marker on the floor showing where damage will land. Many Savage attacks have none and must be learned.</dd>
+      <dt>Body check</dt><dd>A mechanic that needs a certain number of living players. One death can wipe the party.</dd>
+    </dl>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Combat</h3>
+    <dl>
+      <dt>Mit</dt><dd>Mitigation: skills that reduce damage taken. "Party mit" protects everyone.</dd>
+      <dt>Invuln</dt><dd>A tank cooldown that makes them nearly impossible to kill: Hallowed Ground (PLD), Holmgang (WAR), Living Dead (DRK), Superbolide (GNB).</dd>
+      <dt>Tank swap</dt><dd>The off tank takes the boss with Provoke, or the main tank hands it over with Shirk, usually after a tankbuster debuff.</dd>
+      <dt>Aggro · enmity</dt><dd>Who the boss is attacking. Tanks keep it with their tank stance.</dd>
+      <dt>LB</dt><dd>Limit Break: the shared party gauge. Tank LB reduces a big hit for everyone, healer LB3 raises and heals the whole party.</dd>
+      <dt>Raise · rez</dt><dd>Bringing a dead player back. A raised player has Weakness (lower stats) for a while.</dd>
+      <dt>DD</dt><dd>Damage Down: a debuff for failing a mechanic. Lowers your damage for a while.</dd>
+      <dt>Vuln</dt><dd>Vulnerability Up: you take more damage. A second hit while you have it often kills.</dd>
+      <dt>Uptime · downtime</dt><dd>Time you can hit the boss · time you can't (the boss is untargetable or you're moving).</dd>
+      <dt>Burst · two-minute window</dt><dd>When everyone uses their big damage skills together, about every two minutes.</dd>
+      <dt>Buffs · raid buffs</dt><dd>Effects that raise damage, often the whole party's for a short time.</dd>
+      <dt>GCD · oGCD</dt><dd>Global cooldown (your main skills, about every 2.5 s) · off-global skills used between them ("weaving").</dd>
+      <dt>Positionals</dt><dd>Melee attacks that do extra damage from the boss's rear or flank.</dd>
+      <dt>Hitbox · max melee</dt><dd>The ring under the boss · the farthest point where melee attacks still reach.</dd>
+      <dt>KB immunity</dt><dd>Arm's Length (tanks, melee, physical ranged) and Surecast (healers, casters) stop knockbacks.</dd>
+      <dt>Pot</dt><dd>A potion (tincture) that raises your main stat for 30 seconds. Used in burst windows.</dd>
+      <dt>Food</dt><dd>A meal buff (stats and more XP) that lasts across wipes and deaths. Eat before the raid.</dd>
+    </dl>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Gear and loot</h3>
+    <dl>
+      <dt>ilvl</dt><dd>Item level: how strong a gear piece is.</dd>
+      <dt>BiS</dt><dd>Best in slot: the ideal gear set for your job, usually a mix of Savage and upgraded tomestone gear.</dd>
+      <dt>Tomes</dt><dd>Tomestones: a weekly-capped currency for buying gear.</dd>
+      <dt>Books</dt><dd>Tokens from each Savage floor that you trade for gear, so bad luck with drops still pays off.</dd>
+      <dt>Twine · Glaze · Solvent</dt><dd>Upgrade materials that raise tomestone armor, accessories and weapons to Savage level.</dd>
+      <dt>Lockout</dt><dd>The limit of one loot chance per floor per week.</dd>
+    </dl>
+  </div>
+
+  <div class="gloss-group">
+    <h3>Tools</h3>
+    <dl>
+      <dt>ACT</dt><dd>A third-party tool that reads combat data. Used to learn what happened in a pull.</dd>
+      <dt>FFLogs</dt><dd>A website that shows ACT data as reports: who took which hit, damage over time.</dd>
+      <dt>Parse</dt><dd>A score comparing your damage to other players of the same job. Never used to judge anyone in this static.</dd>
+      <dt>xivanalysis</dt><dd>A site that reads an FFLogs report and gives job-specific tips.</dd>
+    </dl>
+  </div>
+</section>
+
+
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('gloss-filter');
+  var count = document.getElementById('gloss-count');
+  var empty = document.getElementById('gloss-empty');
+  var groups = Array.prototype.slice.call(document.querySelectorAll('#glossary .gloss-group'));
+  var total = document.querySelectorAll('#glossary dt').length;
+  function apply() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    groups.forEach(function (g) {
+      var visibleInGroup = 0;
+      g.querySelectorAll('dt').forEach(function (dt) {
+        var dd = dt.nextElementSibling;
+        var hit = !q || (dt.textContent + ' ' + dd.textContent).toLowerCase().indexOf(q) !== -1;
+        dt.hidden = !hit; dd.hidden = !hit;
+        if (hit) { visibleInGroup++; }
+      });
+      g.hidden = visibleInGroup === 0;
+      shown += visibleInGroup;
+    });
+    count.textContent = q ? shown + ' of ' + total : total + ' words';
+    empty.hidden = shown !== 0;
+  }
+  input.addEventListener('input', apply);
+  apply();
+})();
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var names = tabs.map(function (t) { return t.dataset.tab; });
+  function show(name, focus) {
+    if (names.indexOf(name) === -1) { name = names[0]; }
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.dataset.tab).hidden = !on;
+      if (on && focus) { t.focus(); }
+    });
+  }
+  function fromHash() { show(location.hash.slice(1)); }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      if (location.hash.slice(1) !== t.dataset.tab) { location.hash = t.dataset.tab; } else { show(t.dataset.tab); }
+      window.scrollTo(0, 0);
+    });
+    t.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') { next = tabs[(i + 1) % tabs.length]; }
+      if (e.key === 'ArrowLeft') { next = tabs[(i - 1 + tabs.length) % tabs.length]; }
+      if (e.key === 'Home') { next = tabs[0]; }
+      if (e.key === 'End') { next = tabs[tabs.length - 1]; }
+      if (next) { e.preventDefault(); location.hash = next.dataset.tab; show(next.dataset.tab, true); }
+    });
+  });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
