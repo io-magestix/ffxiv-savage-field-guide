@@ -175,14 +175,14 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
 
 <header>
   <h1>Savage Field Guide</h1>
-  <p class="lede">Guides differ in positions and partner assignments. When this page and our guide disagree, follow the guide.</p>
+  <p class="lede">Guides differ in positions and partner assignments.<br>If this page and guide disagree, follow the guide.</p>
 </header>
 
 <div class="tabs" role="tablist" aria-label="Sections">
   <button type="button" role="tab" id="tab-party" aria-controls="party" data-tab="party">The party</button>
   <button type="button" role="tab" id="tab-arena" aria-controls="arena" data-tab="arena">Arena and positions</button>
   <button type="button" role="tab" id="tab-mechanics" aria-controls="mechanics" data-tab="mechanics">Mechanics</button>
-  <button type="button" role="tab" id="tab-glossary" aria-controls="glossary" data-tab="glossary">Glossary</button>
+  <button type="button" role="tab" id="tab-glossary" aria-controls="glossary" data-tab="glossary">Common terminology</button>
 </div>
 
 <!-- PARTY -->
@@ -190,7 +190,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
   <div class="section-head">
     <h2>The party</h2>
     <p>Eight players, split into two light parties of four. Each slot has a short code that guides use for positions.</p>
-    <p>"Supports" means tanks and healers together; "DPS" means the other four. Some guides swap which ranged slot is R1 and R2, so check the one your group follows.</p>
+    <p>"Supports" means tanks and healers together; "DPS" means the other four. Some guides swap which ranged slot is R1 and R2.</p>
   </div>
   <div class="parties">
     <div class="lp">
@@ -218,7 +218,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
 <section id="arena" role="tabpanel" aria-labelledby="tab-arena">
   <div class="section-head">
     <h2>Arena and positions</h2>
-    <p>Callouts point at the floor markers and the clock. Knowing what callouts like "go to B", "three o'clock" and "intercards" mean will help you find your place without thinking too much.</p>
+    <p>Callouts point at the floor markers and the clock. Knowing what callouts like "go to B", "on 4", "cardinals" and "intercards" mean will help you find your place without thinking too much.</p>
   </div>
   <div class="figrow">
     <figure class="figbox">
@@ -242,9 +242,9 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
         <rect class="wm wm-d" x="72" y="72" width="20" height="20" rx="2"/><text class="wm-text" x="82" y="86" text-anchor="middle">4</text>
         <!-- clock / compass -->
         <text class="svg-label mono" x="150" y="20" text-anchor="middle">12 · N</text>
-        <text class="svg-label mono" x="288" y="154" text-anchor="end">3 · E</text>
+        <text class="svg-label mono" x="284" y="146" text-anchor="middle">3</text><text class="svg-label mono" x="284" y="160" text-anchor="middle">E</text>
         <text class="svg-label mono" x="150" y="292" text-anchor="middle">6 · S</text>
-        <text class="svg-label mono" x="12" y="154" text-anchor="start">W · 9</text>
+        <text class="svg-label mono" x="16" y="146" text-anchor="middle">9</text><text class="svg-label mono" x="16" y="160" text-anchor="middle">W</text>
         <text class="svg-label svg-muted" x="150" y="180" text-anchor="middle">boss, facing north</text>
       </svg>
       <figcaption>Waymarks are the colored floor markers.<br>Letters sit on the <strong>cardinals</strong> (N, E, S, W) and numbers on the <strong>intercardinals</strong> ("intercards": NE, SE, SW, NW).<br>Where the numbers go varies between guides; this is one common layout.</figcaption>
@@ -268,7 +268,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
         <text class="svg-label svg-muted" x="150" y="226" text-anchor="middle">max melee</text>
         <line x1="150" y1="204" x2="150" y2="196" stroke="currentColor" stroke-width="1"/>
       </svg>
-      <figcaption>The <strong>hitbox</strong> is the ring under the boss; you can hit it from anywhere on that ring.<br><strong>Max melee</strong> is the farthest point where melee attacks still reach.<br>Some melee attacks deal bonus damage from the <strong>rear</strong> or <strong>flank</strong> ("positionals").</figcaption>
+      <figcaption>The <strong>hitbox</strong> is the ring under the boss; you can hit the boss from anywhere on that ring.<br><strong>Max melee</strong> is the farthest point where melee attacks still reach.<br>Some melee attacks deal bonus damage from the <strong>rear</strong> or <strong>flank</strong> ("positionals").</figcaption>
     </figure>
   </div>
 </section>
@@ -525,7 +525,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
 <!-- GLOSSARY -->
 <section id="glossary" role="tabpanel" aria-labelledby="tab-glossary">
   <div class="section-head">
-    <h2>Glossary</h2>
+    <h2>Common terminology</h2>
     <p>Short words you'll hear in voice chat, guides and Discord.</p>
   </div>
   <div class="filter">
@@ -548,6 +548,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
       <dt>Wipe</dt><dd>The whole party dies and the attempt ends.</dd>
       <dt>Enrage</dt><dd>The boss kills everyone if it isn't dead by a certain time. Hitting it means the party needs more damage.</dd>
       <dt>DPS check</dt><dd>A point where the boss or adds must die in time.</dd>
+      <dt>Heal check</dt><dd>A point where the healers must restore a lot of HP quickly, usually after several heavy raidwides in a row.</dd>
       <dt>Phase · transition</dt><dd>Parts of a fight. A transition is the break between phases, often with a big raidwide.</dd>
       <dt>Add</dt><dd>An extra enemy that joins the fight.</dd>
       <dt>Static</dt><dd>A fixed group that raids together on a set schedule.</dd>
@@ -562,16 +563,16 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
       <dt>Strat</dt><dd>The agreed plan for solving a mechanic.</dd>
       <dt>Guide</dt><dd>A written or video walkthrough of a fight's strats, such as Hector's guides.</dd>
       <dt>Toolbox · raidplan</dt><dd>Diagrams of a strat, step by step. <a href="https://wtfdig.info/" target="_blank" rel="noopener">wtfdig.info</a> shows them from your own position.</dd>
-      <dt>Caller</dt><dd>The player who calls out mechanics in voice. During pulls, only the caller talks.</dd>
+      <dt>Caller</dt><dd>The player who calls out mechanics in voice.</dd>
       <dt>Waymarks</dt><dd>The colored floor markers A–D and 1–4.</dd>
       <dt>Cardinals · intercards</dt><dd>N, E, S, W · the diagonals NE, SE, SW, NW.</dd>
       <dt>Clock spots</dt><dd>Positions named like a clock face: 12 is north, 3 is east, 6 south, 9 west.</dd>
-      <dt>True north · relative</dt><dd>True north is the arena's north. "Relative" means directions measured from where the boss faces.</dd>
+      <dt>True north · relative</dt><dd>True north is the arena's north as the guide defines it, which doesn't always line up with north on the in-game compass. "Relative" means directions measured from where the boss faces.</dd>
       <dt>Bait</dt><dd>Standing somewhere on purpose so an attack aims there, away from the party.</dd>
-      <dt>Puddle</dt><dd>A lingering AoE left on the floor. Drop it where the guide says, not in the middle.</dd>
+      <dt>Puddle</dt><dd>A lingering AoE left on the floor.</dd>
       <dt>Snapshot</dt><dd>The moment an attack locks in its target or position. You can move after it, even before the animation lands.</dd>
       <dt>Telegraph</dt><dd>The orange marker on the floor showing where damage will land. Many Savage attacks have none and must be learned.</dd>
-      <dt>Body check</dt><dd>A mechanic that needs a certain number of living players. One death can wipe the party.</dd>
+      <dt>Body check</dt><dd>A mechanic that needs a certain number of living players.</dd>
     </dl>
   </div>
 
@@ -582,7 +583,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
       <dt>Invuln</dt><dd>A tank cooldown that makes them nearly impossible to kill: Hallowed Ground (PLD), Holmgang (WAR), Living Dead (DRK), Superbolide (GNB).</dd>
       <dt>Tank swap</dt><dd>The off tank takes the boss with Provoke, or the main tank hands it over with Shirk, usually after a tankbuster debuff.</dd>
       <dt>Aggro · enmity</dt><dd>Who the boss is attacking. Tanks keep it with their tank stance.</dd>
-      <dt>LB</dt><dd>Limit Break: the shared party gauge. Tank LB reduces a big hit for everyone, healer LB3 raises and heals the whole party.</dd>
+      <dt>LB</dt><dd>Limit Break: the shared party gauge. Tank LB reduces a big hit for everyone, healer LB3 raises and heals the whole party, and DPS LB deals one big burst of damage, used to help with a DPS check or to finish the boss.</dd>
       <dt>Raise · rez</dt><dd>Bringing a dead player back. A raised player has Weakness (lower stats) for a while.</dd>
       <dt>DD</dt><dd>Damage Down: a debuff for failing a mechanic. Lowers your damage for a while.</dd>
       <dt>Vuln</dt><dd>Vulnerability Up: you take more damage. A second hit while you have it often kills.</dd>
@@ -594,7 +595,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
       <dt>Hitbox · max melee</dt><dd>The ring under the boss · the farthest point where melee attacks still reach.</dd>
       <dt>KB immunity</dt><dd>Arm's Length (tanks, melee, physical ranged) and Surecast (healers, casters) stop knockbacks.</dd>
       <dt>Pot</dt><dd>A potion (tincture) that raises your main stat for 30 seconds. Used in burst windows.</dd>
-      <dt>Food</dt><dd>A meal buff (stats and more XP) that lasts across wipes and deaths. Eat before the raid.</dd>
+      <dt>Food</dt><dd>A meal buff (stats and more XP) that lasts across wipes and deaths.</dd>
     </dl>
   </div>
 
@@ -614,7 +615,7 @@ footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--lin
     <h3>Tools</h3>
     <dl>
       <dt>ACT</dt><dd>A third-party tool that reads combat data. Used to learn what happened in a pull.</dd>
-      <dt>FFLogs</dt><dd>A website that shows ACT data as reports: who took which hit, damage over time.</dd>
+      <dt>FFLogs</dt><dd>A website that shows ACT data as reports.</dd>
       <dt>Parse</dt><dd>A score comparing your damage to other players of the same job. Never used to judge anyone in this static.</dd>
       <dt>xivanalysis</dt><dd>A site that reads an FFLogs report and gives job-specific tips.</dd>
     </dl>
